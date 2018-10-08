@@ -1,5 +1,8 @@
 Welcome to the SpringBootCloud wiki!
 
+- Create user- 201 user created. Response.created(). 
+- Delete User-> 200 success. No content method. Response.nocontent(); 
+
 ### ResponseEntity
 ```java
   @PostMapping("/jpa/users")
@@ -72,4 +75,44 @@ public void deleteUser(@PathVariable int id) {
 	throw new UserNotFoundException("id-"+ id);		
 }
 
+```
+### Validation and Validation Exception messages:
+- #### ResponseEntityExceptionHandler  - Take a look there are couple of methods. 
+- #### BindingResult - Take a look there are couple of methods.
+```java
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import com.in28minutes.rest.webservices.restfulwebservices.user.UserNotFoundException;
+
+@ControllerAdvice
+@RestController
+public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHandler {
+
+@Override
+protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+	HttpHeaders headers, HttpStatus status, WebRequest request) {
+	ExceptionResponse exceptionResponse = new ExceptionResponse(new Date(), "Validation Failed",
+		ex.getBindingResult().toString());
+	return new ResponseEntity(exceptionResponse, HttpStatus.BAD_REQUEST);
+ }	
+}
+
+@Entity
+public class User {
+
+@Id
+@GeneratedValue
+private Integer id;
+
+@Size(min=2, message="Name should have atleast 2 characters")
+@ApiModelProperty(notes="Name should have atleast 2 characters")
+private String name;
+}
+
+@PostMapping("/jpa/users")
+public ResponseEntity<Object> createUser(@Valid @RequestBody User user) {
+	User savedUser = userRepository.save(user);
+	URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(savedUser.getId())
+		.toUri();
+	return ResponseEntity.created(location).build();
+}
 ```
