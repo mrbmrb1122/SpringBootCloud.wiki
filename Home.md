@@ -127,3 +127,60 @@ Like @size we have some other java validations where we can use:
 @Past     (for dates)
 @Max, @Min, @Null, @NotNull, @Pattern, @Size
 ```
+
+### HATEOAS
+HATEOAS (Hypermedia as the Engine of Application State) is a constraint of the REST application architecture that keeps the RESTful style architecture unique from most other network application architectures. The term “hypermedia” refers to any content that contains links to other forms of media such as images, movies, and text.
+
+#### For example, below given JSON response may be from an API like HTTP GET 
+http://api.domain.com/management/departments/10
+```Jason
+{
+    "departmentId": 10,
+    "departmentName": "Administration",
+    "locationId": 1700,
+    "managerId": 200,
+    "links": [
+        {
+            "href": "10/employees",
+            "rel": "employees",
+            "type" : "GET"
+        }
+    ]
+}
+```
+Implementation:
+pox.xml dependency:
+```xml
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-hateoas</artifactId>
+    <version>1.2.2.RELEASE</version>
+</dependency>
+```
+```java
+import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
+import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.hateoas.Resource;
+import org.springframework.hateoas.mvc.ControllerLinkBuilder;
+
+@GetMapping("/jpa/users/{id}")
+	public Resource<User> retrieveUser(@PathVariable int id) {
+		Optional<User> user = userRepository.findById(id);
+
+		if (!user.isPresent())
+			throw new UserNotFoundException("id-" + id);
+
+		// "all-users", SERVER_PATH + "/users"
+		// retrieveAllUsers
+		Resource<User> resource = new Resource<User>(user.get());
+
+		ControllerLinkBuilder linkTo = linkTo(methodOn(this.getClass()).retrieveAllUsers());
+
+		resource.add(linkTo.withRel("all-users"));
+
+		// HATEOAS
+
+		return resource;
+	}
+```
