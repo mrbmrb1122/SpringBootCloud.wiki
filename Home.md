@@ -226,6 +226,85 @@ public LocaleResolver localeResolver() {
 	return messageSource.getMessage("good.morning.message", null, 
 			LocaleContextHolder.getLocale());
 }
+```
+### Content Negotiation 
+#### - Implementing Support for XML (Sending and receiving XML format)
+If we implement/add below dependency, it will automatically convert to XML format. 
+```xml
+<dependency>
+        <groupId>com.fasterxml.jackson.dataformat</groupId>
+	<artifactId>jackson-dataformat-xml</artifactId>
+</dependency> 
+```
+#### -Configuring Auto Generation of Swagger Documentation
 
+Swagger
+ - http://localhost:8080/swagger-ui.html
+ - http://localhost:8080/v2/api-docs
 
+```xml 
+<dependency>
+	<groupId>io.springfox</groupId>
+	<artifactId>springfox-swagger2</artifactId>
+	<version>2.4.0</version>
+</dependency>
+<dependency>
+	<groupId>io.springfox</groupId>
+	<artifactId>springfox-swagger-ui</artifactId>
+	<version>2.4.0</version>
+</dependency>
+```
+```Java
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import springfox.documentation.service.ApiInfo;
+import springfox.documentation.service.Contact;
+import springfox.documentation.spi.DocumentationType;
+import springfox.documentation.spring.web.plugins.Docket;
+import springfox.documentation.swagger2.annotations.EnableSwagger2;
+
+@Configuration
+@EnableSwagger2
+public class SwaggerConfig {
+
+	public static final Contact DEFAULT_CONTACT = new Contact(
+			"Ranga Karanam", "http://www.in28minutes.com", "in28minutes@gmail.com");
+	
+	public static final ApiInfo DEFAULT_API_INFO = new ApiInfo(
+			"Awesome API Title", "Awesome API Description", "1.0",
+			"urn:tos", DEFAULT_CONTACT, 
+			"Apache 2.0", "http://www.apache.org/licenses/LICENSE-2.0");
+
+	private static final Set<String> DEFAULT_PRODUCES_AND_CONSUMES = 
+			new HashSet<String>(Arrays.asList("application/json",
+					"application/xml"));
+
+	@Bean
+	public Docket api() {
+		return new Docket(DocumentationType.SWAGGER_2)
+				.apiInfo(DEFAULT_API_INFO)
+				.produces(DEFAULT_PRODUCES_AND_CONSUMES)
+				.consumes(DEFAULT_PRODUCES_AND_CONSUMES);
+	}
+}
+
+@ApiModel  @ApiModelProperty 
+
+@ApiModel(description="All details about the user.")
+@Entity
+public class User {
+
+	@Id
+	@GeneratedValue
+	private Integer id;
+
+	@Size(min=2, message="Name should have atleast 2 characters")
+	@ApiModelProperty(notes="Name should have atleast 2 characters")
+	private String name;
+
+	@Past
+	@ApiModelProperty(notes="Birth date should be in the past")
+	private Date birthDate;
+}
 ```
