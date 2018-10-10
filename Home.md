@@ -116,3 +116,14 @@ public ResponseEntity<Object> createUser(@Valid @RequestBody User user) {
 	return ResponseEntity.created(location).build();
 }
 ```
+Like @size we have some other java validations where we can use:
+```java
+@AssertFalse
+@AssertTrue
+@DecimalMax
+@DecimalMin
+@Digits
+@Future   (for dates)
+@Past     (for dates)
+@Max, @Min, @Null, @NotNull, @Pattern, @Size
+```
