@@ -184,3 +184,48 @@ import org.springframework.hateoas.mvc.ControllerLinkBuilder;
 		return resource;
 	}
 ```
+### Internationalization
+
+##### Configuration 
+- LocaleResolver
+   - Default Locale - Locale.US
+- ResourceBundleMessageSource
+
+Implementation:
+```java
+/src/main/resources/messages.properties
+good.morning.message=Good Morning
+/src/main/resources/messages_fr.properties
+good.morning.message=Bonjour
+
+/src/main/resources/application.properties
+spring.messages.basename=messages
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.i18n.AcceptHeaderLocaleResolver;
+
+@SpringBootApplication
+public class RestfulWebServicesApplication {
+ public static void main(String[] args) {
+	SpringApplication.run(RestfulWebServicesApplication.class, args);
+}
+
+@Bean
+public LocaleResolver localeResolver() {
+	AcceptHeaderLocaleResolver localeResolver = new AcceptHeaderLocaleResolver();
+	localeResolver.setDefaultLocale(Locale.US);
+	return localeResolver;
+}
+}
+
+@GetMapping(path = "/hello-world-internationalized")
+ public String helloWorldInternationalized() {
+	return messageSource.getMessage("good.morning.message", null, 
+			LocaleContextHolder.getLocale());
+}
+
+
+```
