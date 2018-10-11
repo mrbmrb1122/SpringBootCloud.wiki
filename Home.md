@@ -291,6 +291,9 @@ public class SwaggerConfig {
 
 @ApiModel  @ApiModelProperty 
 
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+
 @ApiModel(description="All details about the user.")
 @Entity
 public class User {
