@@ -311,3 +311,132 @@ public class User {
 	private Date birthDate;
 }
 ```
+#### Actuator
+ - http://localhost:8080/actuator
+
+```xml
+<dependency>
+	<groupId>org.springframework.boot</groupId>
+	<artifactId>spring-boot-starter-actuator</artifactId>
+</dependency>
+
+<dependency>
+	<groupId>org.springframework.data</groupId>
+	<artifactId>spring-data-rest-hal-browser</artifactId>
+</dependency>
+```
+
+#### Implementing Static Filtering for RESTful Service
+How to ignore few fields of the bean whcih is more secure and doesn't want to show in response. 
+There are 2 ways:
+ - @JsonIgnore
+ - @JsonIgnoreProperties 
+
+Implementation:
+1) 1st way: @JsonIgnore
+```java
+@Entity
+public class Post {
+	
+ @Id
+ @GeneratedValue
+ private Integer id;
+ private String description;
+
+ @JsonIgnore
+ private User user;
+}
+```
+2) 2nd way: @JsonIgnoreProperties 
+```java
+@Entity
+@JsonIgnoreProperties("sno", "password")
+public class Post {
+	
+ @Id
+ @GeneratedValue
+ private Integer id;
+ private String description;
+
+ private User user;
+}
+```
+#### Dynamic Filtering :
+Dynamically how to filter particular bean properties in run time:
+```java
+import com.fasterxml.jackson.databind.ser.FilterProvider;
+import com.fasterxml.jackson.databind.ser.impl.SimpleBeanPropertyFilter;
+import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
+
+@RestController
+public class FilteringController {
+
+	// field1,field2
+	@GetMapping("/filtering")
+	public MappingJacksonValue retrieveSomeBean() {
+		SomeBean someBean = new SomeBean("value1", "value2", "value3");
+
+		SimpleBeanPropertyFilter filter = SimpleBeanPropertyFilter.filterOutAllExcept("field1", "field2");
+
+		FilterProvider filters = new SimpleFilterProvider().addFilter("SomeBeanFilter", filter);
+
+		MappingJacksonValue mapping = new MappingJacksonValue(someBean);
+
+		mapping.setFilters(filters);
+
+		return mapping;
+	}
+
+	// field2, field3
+	@GetMapping("/filtering-list")
+	public MappingJacksonValue retrieveListOfSomeBeans() {
+		List<SomeBean> list = Arrays.asList(new SomeBean("value1", "value2", "value3"),
+				new SomeBean("value12", "value22", "value32"));
+
+		SimpleBeanPropertyFilter filter = SimpleBeanPropertyFilter.filterOutAllExcept("field2", "field3");
+
+		FilterProvider filters = new SimpleFilterProvider().addFilter("SomeBeanFilter", filter);
+
+		MappingJacksonValue mapping = new MappingJacksonValue(list);
+
+		mapping.setFilters(filters);
+
+		return mapping;
+	}
+
+}
+
+import com.fasterxml.jackson.annotation.JsonFilter;
+
+@JsonFilter("SomeBeanFilter")
+public class SomeBean {
+......
+}
+
+```
+
+### Versioning
+ - Media type versioning (a.k.a “content negotiation” or “accept header”)
+   - GitHub
+ - (Custom) headers versioning
+   - Microsoft
+ - URI Versioning
+   - Twitter
+ - Request Parameter versioning 
+   - Amazon
+ - Factors
+   - URI Pollution (with URI Versioning we are polluting URI)
+   - Misuse of HTTP Headers (Headers are not intended for Versioning)
+   - Caching (Caching is difficult with the first 2 options because URI not come into the picture to cache. But with other 
+       2 we can easily do cache since its all URI level)
+   - Can we execute the request on the browser? First options, we have to have some technical knowledge to execute becuase 
+       consumer needs send header params. But where as in other, this is not a problem. 
+  - API Documentation : With Last 2 options, even generating documentation is not easy. 
+ - No Perfect Solution : We have to prepare at the time of creating first rest service itself. 
+
+#### More
+- https://www.mnot.net/blog/2011/10/25/web_api_versioning_smackdown
+- http://urthen.github.io/2013/05/09/ways-to-version-your-api/
+- http://stackoverflow.com/questions/389169/best-practices-for-api-versioning
+- http://www.lexicalscope.com/blog/2012/03/12/how-are-rest-apis-versioned/
+- https://www.3scale.net/2016/06/api-versioning-methods-a-brief-reference/ 
