@@ -1,5 +1,15 @@
 Welcome to the SpringBootCloud wiki!
 
+- Best Practices : 
+   - Consumer First: Resources naming (give proper name), documentation. 
+   - Make use of HTTP Request methods: GET, POST, PUT, DELETE. And also use proper HTTP response codes: 200,201,404,500etc
+   - No Secure info in URI  (like ssn no and etc)
+   - Use Plurals : 
+       - prefer /users instead of /user
+       - prefer /users/1 instead of /user/1
+   
+
+
 - Create user- 201 user created. Response.created(). 
 - Delete User-> 200 success. No content method. Response.nocontent(); 
 
