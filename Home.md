@@ -416,6 +416,23 @@ public class SomeBean {
 ```
 
 ### Versioning
+- Versioning
+  - http://localhost:8080/v1/person
+  - http://localhost:8080/v2/person
+  - http://localhost:8080/person/param
+     - params=[version=1]
+  - http://localhost:8080/person/param
+     - params=[version=2]
+  - http://localhost:8080/person/header
+     - headers=[X-API-VERSION=1]
+  - http://localhost:8080/person/header
+     - headers=[X-API-VERSION=2]
+  - http://localhost:8080/person/produces
+     - produces=[application/vnd.company.app-v1+json]
+  - http://localhost:8080/person/produces
+  	 - produces=[application/vnd.company.app-v2+json]
+
+Types:
  - Media type versioning (a.k.a “content negotiation” or “accept header”)
    - GitHub
  - (Custom) headers versioning
@@ -440,3 +457,17 @@ public class SomeBean {
 - http://stackoverflow.com/questions/389169/best-practices-for-api-versioning
 - http://www.lexicalscope.com/blog/2012/03/12/how-are-rest-apis-versioned/
 - https://www.3scale.net/2016/06/api-versioning-methods-a-brief-reference/ 
+
+### Security
+  - Basic Authentication
+  - OAuth 
+
+To Enable Basic Authentication:
+```xml
+<dependency>
+	<groupId>org.springframework.boot</groupId>
+	<artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+
+Instead of default user ids and password, we can set our own user Ids and password in spring properties file also.
+```
