@@ -471,3 +471,21 @@ To Enable Basic Authentication:
 
 Instead of default user ids and password, we can set our own user Ids and password in spring properties file also.
 ```
+### Richardson Maturity Model - Best Practices
+- Level 0: 
+  Expose SOAP services in REST Style
+     Like below URLs
+    - http://server/getPosts
+    - http://server/deletePosts
+
+- Level 1: 
+  Correct URI but improper use of Http methods
+    - http://server/accounts
+    - http://server/accounts/10
+
+- Level 2: 
+  Level 1 + proper use of Http methods. 
+
+- Level 3: 
+  Level 2+ HATEOAS
+   Data + next possible actions.
