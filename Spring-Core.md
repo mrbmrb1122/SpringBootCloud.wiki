@@ -6,6 +6,35 @@
 #### Spring's Singleton:
 - Java Singleton means: One instance per JVM
 - Spring Singleton means: One Instance per application container.
+#### Spring AOP:
+
+AOP:AOP can help you write cleaner applications.Most definitions of AOP say something about the modularization of crosscutting concerns.
+
+**Aspect:** An aspect is the cross-cutting functionality you are implementing. It is the aspect, or area, of your application you are modularizing. The most common (albeit simple) example of an aspect is logging. Logging is something that is required throughout an application.
+
+**Joinpoint:** A joinpoint is a point in the execution of the application where an aspect can be plugged in. This point could be a method being called, an exception being thrown, or even a field being modified.
+
+**Advice:** Advice is the actual implementation of our aspect. It is advising your application of new behavior. In our logging example, the logging advice would contain the code that implements the actual logging, such as writing to a log file. Advice is inserted into our application at joinpoints.
+
+**Pointcut :**A pointcut defines at what joinpoints advice should be applied. Advice can be applied at any joinpoint supported by the AOP framework. Of course, you don’t want to apply all of your aspects at all of the possible joinpoints. Pointcuts allow you to specify where you want your advice to be applied. Often you specify these pointcuts using explicit class and method names or through regular expressions that define matching class and method name patterns. Some AOP frameworks allow you to create dynamic pointcuts that determine whether to apply advice based on runtime decisions, such as the value of method parameters.
+Example:
+````java
+@Aspect
+public class CalculatorLoggingAspect {
+...
+@Pointcut("execution(* *.*(..))")
+private void loggingOperation() {}  ////This is not the Actual method to execute. execution method is different with expressions *.*(..) with params.
+
+@Before("loggingOperation()")
+public void logBefore(JoinPoint joinPoint) {
+...
+}
+@AfterReturning(pointcut = "loggingOperation()", returning = "result")
+public void logAfterReturning(JoinPoint joinPoint, Object result) {
+...
+}
+````
+
 #### Cross Cutting functionality: AOP
 <pre>
 We can achive by using ASPECT-POintcut AOP.
