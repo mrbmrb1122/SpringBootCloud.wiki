@@ -499,3 +499,122 @@ Instead of default user ids and password, we can set our own user Ids and passwo
 - Level 3: 
   Level 2+ HATEOAS
    Data + next possible actions.
+
+
+
+
+
+
+
+Exception Handling proper use of Http Error codes:
+
+  Get:
+  @PathVariable:   users/{1}
+
+  Post: Created: 201 created  
+  void createUser(@RequestBody User user)
+  
+  Post:  with htt code 201 and newly created URI
+  @PostMapping("/users")
+	public ResponseEntity<Object> createUser(@Valid @RequestBody User user) {
+		User savedUser = service.save(user);
+		// CREATED
+		// /user/{id}     savedUser.getId()
+		
+		URI location = ServletUriComponentsBuilder
+			.fromCurrentRequest()
+			.path("/{id}")
+			.buildAndExpand(savedUser.getId()).toUri();
+		
+		return ResponseEntity.created(location).build();
+		
+	}
+
+Exception Handling:
+This class handles 404, 400 Bad request and all internal servers errors. And also @Valid errors and @Max, @Min attribute errors (handleMethodArgumentNotValid). 
+
+public class ExceptionResponse {
+	private Date timestamp;
+	private String message;
+	private String details;
+
+	public ExceptionResponse(Date timestamp, String message, String details) {
+		super();
+		this.timestamp = timestamp;
+		this.message = message;
+		this.details = details;
+	}
+//setter and getters
+}
+
+User not found exception Useage in controller:
+@GetMapping("/jpa/users/{id}")
+	public Resource<User> retrieveUser(@PathVariable int id) {
+		Optional<User> user = userRepository.findById(id);
+
+		if (!user.isPresent())
+			throw new UserNotFoundException("id-" + id);
+		
+}}
+
+@Valid and Min length validation
+@PostMapping("/jpa/users")
+	public ResponseEntity<Object> createUser(@Valid @RequestBody User user) {
+		User savedUser = userRepository.save(user);
+
+		URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(savedUser.getId())
+				.toUri();
+
+		return ResponseEntity.created(location).build();
+
+	}
+
+Bean Class:
+@Entity
+public class User {
+
+	@Id
+	@GeneratedValue
+	private Integer id;
+
+	@Size(min=2, message="Name should have atleast 2 characters")
+	private String name;
+}
+
+MainException class
+
+@ControllerAdvice
+@RestController
+public class CustomizedResponseEntityExceptionHandler extends ResponseEntityExceptionHandler {
+
+	@ExceptionHandler(Exception.class)
+	public final ResponseEntity<Object> handleAllExceptions(Exception ex, WebRequest request) {
+		ExceptionResponse exceptionResponse = new ExceptionResponse(new Date(), ex.getMessage(),
+				request.getDescription(false));
+		return new ResponseEntity(exceptionResponse, HttpStatus.INTERNAL_SERVER_ERROR);
+	}
+
+	@ExceptionHandler(UserNotFoundException.class)
+	public final ResponseEntity<Object> handleUserNotFoundException(UserNotFoundException ex, WebRequest request) {
+		ExceptionResponse exceptionResponse = new ExceptionResponse(new Date(), ex.getMessage(),
+				request.getDescription(false));
+		return new ResponseEntity(exceptionResponse, HttpStatus.NOT_FOUND);
+	}
+	
+	@Override
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+			HttpHeaders headers, HttpStatus status, WebRequest request) {
+		ExceptionResponse exceptionResponse = new ExceptionResponse(new Date(), "Validation Failed",
+				ex.getBindingResult().toString());
+		return new ResponseEntity(exceptionResponse, HttpStatus.BAD_REQUEST);
+	}	
+}
+
+ 
+ Delete:
+ Either we have to return noContent or success. NoContent means there is nothing to return but its deleted successfully.
+ 
+ Validation: Different Validation annotations
+ @Past, @Min, @Max, @Size, @Null, @NotNull, @Digits, @Pattern, @Future, @DecimalMin, @DecimalMax
+ 
+
